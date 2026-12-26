@@ -36,13 +36,13 @@ main{flex:1;min-height:0;position:relative}
 #tin button[aria-pressed=true]{transform:translateY(2px)}
 #tin button:focus-visible{outline-offset:-4px}
 #tin span{display:block;height:100%;max-width:46px;margin:auto;background:linear-gradient(90deg,#fff5 0 28%,#0000 28% 72%,#0002 72%),linear-gradient(var(--k) 20px,#f3d3a2 20px 36px,var(--k) 36px);clip-path:polygon(50% 0,100% 38px,100% 100%,0 100%,0 38px)}
-@media(max-width:700px){h1{font-size:26px}#models button{width:54px;height:54px;border-radius:14px}
+@media(max-width:700px){h1{font-size:26px}#msg{font-size:16px;top:2px}#models button{width:54px;height:54px;border-radius:14px}
 #tin{grid-template-columns:repeat(8,minmax(0,1fr));height:128px}#tin button{height:64px;transform:translateY(16px)}#tin button[aria-pressed=true]{transform:none}
 #tools button,#tools label{padding:8px 12px}header{padding-top:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><h1>Coloriage 3D</h1><div id="models" role="group" aria-label="Choisir un modèle"></div></header>
-<main><canvas id="c" tabindex="0" aria-label="Modèle à colorier. Flèches pour tourner, Entrée pour colorier la partie au centre."></canvas><p id="msg" role="status">Touche une partie pour la colorier, glisse pour tourner.</p><div id="fx"></div></main>
+<main><canvas id="c" tabindex="0" aria-label="Modèle à colorier. Flèches pour tourner, Entrée pour colorier la partie au centre."></canvas><p id="msg" role="status">Touche pour colorier, glisse pour tourner.</p><div id="fx"></div></main>
 <div id="tools">
 <button id="undo">Annuler</button><button id="gum" aria-pressed="false">Gomme</button>
 <label id="ownl"><input type="color" id="own" value="#ff8fab">Ma couleur</label>
@@ -180,7 +180,7 @@ const change=f=>{const was=full();past.push([S.m,{...cur()}]);if(past.length>60)
   if(!was&&full())win();else if(!full())say('')};
 const win=()=>{say('Bravo !',1);if(calm)return;spin=PI*2;
   $('fx').innerHTML=Array.from({length:46},(_,i)=>`<i style="left:${Math.random()*100}%;background:${COLORS[i%11][1]};animation-delay:${Math.random()*.8}s"></i>`).join('');setTimeout(()=>$('fx').innerHTML='',3600)};
-const pick=id=>{S.m=id;yaw=MODELS[id][1];zoom=1;pitch=.24;only(id);tint(id);say(full()?'Bravo !':'Touche une partie pour la colorier, glisse pour tourner.',full());
+const pick=id=>{S.m=id;yaw=MODELS[id][1];zoom=1;pitch=.24;only(id);tint(id);say(full()?'Bravo !':'Touche pour colorier, glisse pour tourner.',full());
   document.querySelectorAll('#models button').forEach(b=>b.setAttribute('aria-pressed',b.id==='m-'+id));save();dirty=true};
 const setCol=c=>{S.col=c;let hit=false;document.querySelectorAll('#tin button').forEach(b=>{const on=b.dataset.c===c;hit=hit||on;b.setAttribute('aria-pressed',on)});
   $('gum').setAttribute('aria-pressed',c==='');$('ownl').className=!hit&&c?'on':'';if(!hit&&c)$('own').value=c;save()};
