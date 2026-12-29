@@ -1,0 +1,115 @@
+:root {
+  --gutter: clamp(20px, 5vw, 80px);
+  --display: 'Tenor Sans', Optima, sans-serif;
+  --body: 'Albert Sans Variable', system-ui, sans-serif;
+  background-color: #a9bcbc;
+  scroll-behavior: smooth;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 400 1.0625rem/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* --- Scène fixe derrière le contenu --- */
+.stage { position: fixed; inset: 0; height: 100lvh; pointer-events: none; }
+
+/* --- Contenu : la hauteur règle la durée de chaque scène au scroll --- */
+main { position: relative; }
+section { position: relative; height: 170vh; }
+#accueil { height: 130vh; }
+#montre { height: 380vh; } /* plus long : la montre s'ouvre pièce par pièce */
+#vitrine { height: 125vh; }
+
+.panel {
+  position: sticky; top: 0; height: 100vh; height: 100svh;
+  display: flex; align-items: center;
+  padding: 88px var(--gutter);
+}
+.copy { width: min(38vw, 500px); opacity: var(--reveal, 0); }
+
+h1, h2 { font-family: var(--display); font-weight: 400; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 5vw, 4.75rem); line-height: 1.04; letter-spacing: -0.02em; }
+h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.08; letter-spacing: -0.015em; }
+.copy p { margin-top: 1.25rem; max-width: 36ch; }
+.copy small { display: block; margin-top: 1.5rem; font-size: 0.875rem; }
+
+.cta {
+  display: inline-block; margin-top: 1.75rem; padding: 0.85rem 1.6rem;
+  background: #14211f; color: #f3f6f3; text-decoration: none; font-weight: 550;
+  transition: background-color 0.2s;
+}
+.cta:hover { background: #7d3f22; }
+.cta:focus-visible { outline-color: #14211f; }
+
+/* Liste des pièces : chaque ligne s'allume quand sa couche se détache */
+.parts { list-style: none; margin-top: 2rem; }
+.parts li {
+  --step: 0;
+  padding: 0.8rem 0; border-top: 1px solid rgb(238 242 238 / 0.25);
+  display: grid; grid-template-columns: 9rem 1fr; gap: 1rem;
+  opacity: clamp(0.55, (var(--local, 0) - var(--step)) * 12, 1);
+}
+.parts li:nth-child(2) { --step: 0.2; }
+.parts li:nth-child(3) { --step: 0.4; }
+.parts li:nth-child(4) { --step: 0.6; }
+.parts strong { font: 400 1.2rem/1.3 var(--display); }
+
+/* --- Pastilles --- */
+.swatches { border: 0; display: flex; align-items: center; gap: 4px; }
+.swatches label { position: relative; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+.swatches input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.dot {
+  width: 24px; height: 24px; border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2);
+}
+input:checked + .dot { outline: 1.5px solid currentColor; outline-offset: 4px; }
+input:focus-visible + .dot { outline: 2px solid currentColor; outline-offset: 6px; outline-width: 3px; }
+.swatch-name { margin-left: 6px; }
+.copy .swatches { margin: 1.5rem 0 0 -10px; }
+
+/* --- HUD --- */
+.hud { position: fixed; inset: 0; z-index: 2; pointer-events: none; transition: color 0.4s; }
+.hud a, .hud fieldset { pointer-events: auto; }
+.hud header {
+  position: absolute; inset: 0 0 auto; padding: 20px var(--gutter);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.wordmark { font: 400 1.6rem/1 var(--display); text-decoration: none; padding: 8px 0; }
+.hud nav { display: flex; gap: clamp(16px, 2.4vw, 36px); }
+.hud nav a { padding: 10px 0; text-decoration: none; text-underline-offset: 7px; }
+.hud nav a:hover, .hud nav a[aria-current] { text-decoration: underline; }
+.metal { position: absolute; right: var(--gutter); bottom: 20px; }
+
+/* --- Illustrations de secours --- */
+.fallback {
+  position: absolute; inset: 0 0 0 44%; padding: 100px 4vw;
+  display: flex; align-items: center; justify-content: center; gap: 2vw;
+}
+.fallback svg { flex: 1; min-width: 0; max-height: 72vh; }
+
+/* --- Mobile : pièce en haut, texte en bas --- */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .panel { align-items: flex-end; padding-bottom: 88px; }
+  .copy { width: 100%; max-width: 560px; }
+  .copy p { margin-top: 0.75rem; }
+  .parts { margin-top: 1rem; }
+  .parts li { padding: 0.5rem 0; grid-template-columns: 7.5rem 1fr; font-size: 0.95rem; line-height: 1.35; }
+  .parts strong { font-size: 1.05rem; }
+  .hud header { padding-block: 12px; }
+  .hud nav { gap: 14px; font-size: 0.9rem; }
+  .hud nav a[href='#vitrine'] { display: none; }
+  .metal { right: auto; left: calc(var(--gutter) - 10px); bottom: 14px; }
+  .fallback { inset: 64px 0 46% 0; padding: 12px var(--gutter); }
+  .fallback svg { max-height: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  * { transition: none !important; }
+}

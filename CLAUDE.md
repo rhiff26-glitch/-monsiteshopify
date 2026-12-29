@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Purpose
 
-This repository is the workspace for managing the **Jdkg** Shopify store (`jdkg-2.myshopify.com`). It contains no application code — the primary workflow here is operating the store through the **Shopify MCP server** tools available in this session. Store operations (products, collections, orders, inventory, discounts, analytics) are executed via MCP tool calls, not via code or CLI.
+This repository is the workspace for managing the **Jdkg** Shopify store (`jdkg-2.myshopify.com`). It also contains a standalone 3D showcase site (see "3D Showcase Site" below). The primary workflow is operating the store through the **Shopify MCP server** tools available in this session. Store operations (products, collections, orders, inventory, discounts, analytics) are executed via MCP tool calls, not via code or CLI.
 
 ## Store Context
 
@@ -56,9 +56,20 @@ When no built-in tool covers the resource (e.g. metafields, metaobjects, pages, 
 - Use `search_docs_chunks` or `graphql_schema` to discover field names before writing queries — field names in the Shopify Admin API are not always obvious.
 - Prefer cursor-based pagination (`first: N, after: $cursor`) for list queries.
 
+## 3D Showcase Site
+
+Vite + React + TypeScript + React Three Fiber. Standalone: it only links to the store, it does not call Shopify.
+
+- `npm install`, `npm run dev`, `npm run build` (runs the type check first), `npm run preview`
+- Colours, speeds, camera views, quality tiers and store URL: `src/config.ts`
+- 3D: `src/scene/`; HTML/HUD and SVG fallback: `src/ui/`; scroll state and device detection: `src/lib/`
+- Force a render mode with `?mode=high`, `?mode=low` or `?mode=fallback`
+- Type checks do not catch shader errors: check the browser console after upgrading `three`
+
 ## Working with This Repository
 
-Since the repo contains no deployable code, git is used primarily for:
+Git is used for:
+- The 3D showcase site (`src/`).
 - Storing scripts, configuration files, or export data related to the store.
 - Tracking changes to any theme or app code added in the future.
 
