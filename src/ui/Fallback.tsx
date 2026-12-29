@@ -1,7 +1,8 @@
-import { COLORS, GEMS, METALS, SECTIONS, type GemId, type MetalId } from '../config';
+import { COLORS, GEMS, METALS, SECTIONS, WATCHES, type GemId, type MetalId, type WatchId } from '../config';
 
 interface Props {
   section: number;
+  watch: WatchId;
   metal: MetalId;
   gem: GemId;
 }
@@ -11,20 +12,32 @@ const PEARLS = Array.from({ length: 29 }, (_, i) => {
   return { x: 100 + Math.sin(t * 2.95) * 62, y: 92 + Math.cos(t * 2.95) * 62, r: 8.5 - Math.abs(t) * 3.4 };
 });
 
-function Watch() {
+function Watch({ watch }: { watch: WatchId }) {
+  const { color, kind } = WATCHES[watch];
   const now = new Date();
   const minutes = now.getHours() * 60 + now.getMinutes();
+  const strass = kind === 'strass';
+  const gold = COLORS.watchGold;
+  const side = strass ? COLORS.watchSilver : gold;
   return (
     <g>
-      <path d="M72 62 78 4h44l6 58M72 138l6 58h44l6-58" fill={COLORS.strap} />
-      <circle cx="100" cy="100" r="52" fill="var(--metal)" />
-      <rect x="151" y="94" width="9" height="12" rx="2" fill="var(--metal)" />
-      <circle cx="100" cy="100" r="45" fill={COLORS.dial} />
-      {Array.from({ length: 12 }, (_, i) => (
-        <path key={i} d="M100 60v8" stroke="var(--metal)" strokeWidth="3" transform={`rotate(${i * 30} 100 100)`} />
+      <path d="M66 62 76 2h48l10 60M66 138l10 60h48l10-60" fill={side} />
+      <path d="M91 60V2h18v58M91 140v58h18v-58" fill={gold} />
+      <path d="M72 14h56M70 28h60M68 42h64M68 158h64M70 172h60M72 186h56" stroke="#0004" />
+      <rect x="151" y="94" width="9" height="12" rx="2" fill={gold} />
+      <circle cx="100" cy="100" r="54" fill={gold} />
+      <circle cx="100" cy="100" r="43" fill={color} />
+      {Array.from({ length: strass ? 30 : 12 }, (_, i) => (
+        <circle key={i} cx="100" cy="51.5" r={strass ? 4 : 2.4} fill={strass ? '#fff' : '#111'} transform={`rotate(${i * (strass ? 12 : 30)} 100 100)`} />
       ))}
-      <path d="M97 104 100 76l3 28z" fill="#14211f" transform={`rotate(${minutes / 2} 100 100)`} />
-      <path d="M98 105 100 64l2 41z" fill="#14211f" transform={`rotate(${minutes * 6} 100 100)`} />
+      {Array.from({ length: 12 }, (_, i) => (
+        <path key={i} d="M100 62v9" stroke="#e8e8e8" strokeWidth="4" transform={`rotate(${i * 30} 100 100)`} />
+      ))}
+      {!strass && [[80, 100], [120, 100], [100, 118]].map(([x, y]) => (
+        <circle key={`${x}`} cx={x} cy={y} r="9" fill="none" stroke="#e8e8e8" />
+      ))}
+      <path d="M97 104 100 76l3 28z" fill={strass ? gold : '#fff'} transform={`rotate(${minutes / 2} 100 100)`} />
+      <path d="M98 105 100 64l2 41z" fill={strass ? gold : '#fff'} transform={`rotate(${minutes * 6} 100 100)`} />
     </g>
   );
 }
@@ -52,14 +65,14 @@ function Necklace() {
 }
 
 /** Illustrations SVG affichées quand WebGL est absent ou perdu. */
-export function Fallback({ section, metal, gem }: Props) {
+export function Fallback({ section, watch, metal, gem }: Props) {
   const id = SECTIONS[section].id;
   const shown = { accueil: [Watch], montre: [Watch], bague: [Ring], collier: [Necklace], vitrine: [Ring, Watch, Necklace] }[id];
   return (
     <div className="fallback" style={{ '--metal': METALS[metal].color, '--gem': GEMS[gem].color }}>
       {shown.map((Piece, i) => (
         <svg key={i} viewBox="0 0 200 200">
-          <Piece />
+          <Piece watch={watch} />
         </svg>
       ))}
     </div>

@@ -44,7 +44,7 @@ h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.08; letter-spacing: -
   background: #14211f; color: #f3f6f3; text-decoration: none; font-weight: 550;
   transition: background-color 0.2s;
 }
-.cta:hover { background: #7d3f22; }
+.cta:hover { background: #7c0f1a; }
 .cta:focus-visible { outline-color: #14211f; }
 
 /* Liste des pièces : chaque ligne s'allume quand sa couche se détache */
@@ -84,7 +84,7 @@ input:focus-visible + .dot { outline: 2px solid currentColor; outline-offset: 6p
 .hud nav { display: flex; gap: clamp(16px, 2.4vw, 36px); }
 .hud nav a { padding: 10px 0; text-decoration: none; text-underline-offset: 7px; }
 .hud nav a:hover, .hud nav a[aria-current] { text-decoration: underline; }
-.metal { position: absolute; right: var(--gutter); bottom: 20px; }
+.picker { position: absolute; right: var(--gutter); bottom: 20px; }
 
 /* --- Illustrations de secours --- */
 .fallback {
@@ -104,7 +104,7 @@ input:focus-visible + .dot { outline: 2px solid currentColor; outline-offset: 6p
   .hud header { padding-block: 12px; }
   .hud nav { gap: 14px; font-size: 0.9rem; }
   .hud nav a[href='#vitrine'] { display: none; }
-  .metal { right: auto; left: calc(var(--gutter) - 10px); bottom: 14px; }
+  .picker { right: auto; left: calc(var(--gutter) - 10px); bottom: 14px; }
   .fallback { inset: 64px 0 46% 0; padding: 12px var(--gutter); }
   .fallback svg { max-height: 100%; }
 }

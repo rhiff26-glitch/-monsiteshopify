@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useState, type ReactNode } from 'react';
-import type { GemId, MetalId } from './config';
+import type { GemId, MetalId, WatchId } from './config';
 import { detectMode } from './lib/device';
 import { useScroll } from './lib/scroll';
 import { Fallback } from './ui/Fallback';
@@ -25,6 +25,7 @@ export function App() {
   const [mode, setMode] = useState(detectMode);
   const [metal, setMetal] = useState<MetalId>('jaune');
   const [gem, setGem] = useState<GemId>('saphir');
+  const [watch, setWatch] = useState<WatchId>('strassRouge');
   const [section, setSection] = useState(0);
   const showFallback = useCallback(() => setMode('fallback'), []);
   useScroll(setSection);
@@ -33,17 +34,17 @@ export function App() {
     <>
       <div className="stage" aria-hidden="true">
         {mode === 'fallback' ? (
-          <Fallback section={section} metal={metal} gem={gem} />
+          <Fallback section={section} watch={watch} metal={metal} gem={gem} />
         ) : (
           <SceneBoundary onError={showFallback}>
             <Suspense fallback={null}>
-              <Experience quality={mode} metal={metal} gem={gem} onContextLost={showFallback} />
+              <Experience quality={mode} watch={watch} metal={metal} gem={gem} onContextLost={showFallback} />
             </Suspense>
           </SceneBoundary>
         )}
       </div>
-      <Hud section={section} metal={metal} onMetal={setMetal} />
-      <Sections gem={gem} onGem={setGem} />
+      <Hud section={section} metal={metal} onMetal={setMetal} watch={watch} onWatch={setWatch} />
+      <Sections watch={watch} gem={gem} onGem={setGem} />
     </>
   );
 }

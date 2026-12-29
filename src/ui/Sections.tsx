@@ -1,13 +1,22 @@
 import type { ReactNode } from 'react';
-import { GEMS, SECTIONS, STORE_URL, type GemId } from '../config';
+import { GEMS, SECTIONS, STORE_URL, WATCHES, type GemId, type WatchId, type WatchKind } from '../config';
 import { Swatches } from './Swatches';
 
-const PARTS = [
-  ['Le verre', 'Bombé, serti dans la lunette.'],
-  ['Les aiguilles', 'Elles donnent votre heure locale.'],
-  ['Le cadran', 'Saumon brossé, petite seconde à six heures.'],
-  ['Le mouvement', 'Rouages, rubis et balancier.'],
-];
+// Textes de la montre ouverte, dans l'ordre où les couches se détachent
+const PARTS: Record<WatchKind, [string, string][]> = {
+  strass: [
+    ['La lunette', 'Dorée, sertie d’un tour de strass.'],
+    ['Les aiguilles', 'Elles donnent votre heure locale.'],
+    ['Le cadran', 'Chiffres romains sertis, date à trois heures.'],
+    ['Le mouvement', 'À quartz, alimenté par une pile.'],
+  ],
+  chrono: [
+    ['La lunette', 'Dorée, bord torsadé et repères noirs.'],
+    ['Les aiguilles', 'Elles donnent votre heure locale.'],
+    ['Le cadran', 'Grands chiffres carrés, trois compteurs.'],
+    ['Le mouvement', 'À quartz, alimenté par une pile.'],
+  ],
+};
 
 function Section({ index, children }: { index: number; children: ReactNode }) {
   const { id, ink } = SECTIONS[index];
@@ -21,18 +30,18 @@ function Section({ index, children }: { index: number; children: ReactNode }) {
 }
 
 /** Contenu qui défile. La hauteur de chaque section (styles.css) règle la durée de sa scène. */
-export function Sections({ gem, onGem }: { gem: GemId; onGem: (id: GemId) => void }) {
+export function Sections({ watch, gem, onGem }: { watch: WatchId; gem: GemId; onGem: (id: GemId) => void }) {
   return (
     <main>
       <Section index={0}>
         <h1>Bijoux et montres, vus de très près</h1>
-        <p>Faites défiler pour ouvrir une montre, changer la pierre d’une bague et longer un rang de perles.</p>
+        <p>Choisissez une montre, puis faites défiler pour l’ouvrir, changer la pierre d’une bague et longer un rang de perles.</p>
       </Section>
 
       <Section index={1}>
         <h2>Ce que cache un cadran</h2>
         <ol className="parts">
-          {PARTS.map(([name, text]) => (
+          {PARTS[WATCHES[watch].kind].map(([name, text]) => (
             <li key={name}>
               <strong>{name}</strong>
               <span>{text}</span>

@@ -1,7 +1,7 @@
 interface Props<T extends string> {
   name: string;
   legend: string;
-  options: Record<T, { label: string; color: string }>;
+  options: Record<T, { label: string; color: string; rim?: string }>;
   value: T;
   onChange: (id: T) => void;
 }
@@ -14,7 +14,7 @@ export function Swatches<T extends string>({ name, legend, options, value, onCha
       {(Object.keys(options) as T[]).map((id) => (
         <label key={id} title={options[id].label}>
           <input type="radio" name={name} checked={value === id} onChange={() => onChange(id)} />
-          <span className="dot" style={{ backgroundColor: options[id].color }} />
+          <span className="dot" style={{ backgroundColor: options[id].color, border: options[id].rim && `3px solid ${options[id].rim}` }} />
           <span className="sr-only">{options[id].label}</span>
         </label>
       ))}

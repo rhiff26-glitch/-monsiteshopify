@@ -1,7 +1,7 @@
 import { Canvas } from '@react-three/fiber';
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { CAMERA, QUALITY, type GemId, type MetalId, type QualityId } from '../config';
+import { CAMERA, QUALITY, type GemId, type MetalId, type QualityId, type WatchId } from '../config';
 import { prefersReducedMotion } from '../lib/device';
 import { CameraRig } from './CameraRig';
 import { Dust } from './Dust';
@@ -10,12 +10,13 @@ import { Pieces } from './Pieces';
 
 interface Props {
   quality: QualityId;
+  watch: WatchId;
   metal: MetalId;
   gem: GemId;
   onContextLost: () => void;
 }
 
-export default function Experience({ quality, metal, gem, onContextLost }: Props) {
+export default function Experience({ quality, watch, metal, gem, onContextLost }: Props) {
   const settings = QUALITY[quality];
   const still = useMemo(prefersReducedMotion, []);
   return (
@@ -35,7 +36,7 @@ export default function Experience({ quality, metal, gem, onContextLost }: Props
     >
       <CameraRig />
       <Lighting quality={settings}>
-        <Pieces metal={metal} gem={gem} quality={settings} />
+        <Pieces watch={watch} metal={metal} gem={gem} quality={settings} />
       </Lighting>
       <Dust count={settings.dust} still={still} />
     </Canvas>

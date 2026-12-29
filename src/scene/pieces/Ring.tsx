@@ -2,7 +2,7 @@ import type { ThreeElements } from '@react-three/fiber';
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import type { GemId, QualitySettings } from '../../config';
-import { brilliant } from '../geometry';
+import { brilliant, sparkling } from '../geometry';
 import { materials } from '../materials';
 import { Gem } from './Gem';
 import { Instances, matrix } from './Instances';
@@ -50,7 +50,7 @@ export function Ring({ gem, quality, ...group }: Props) {
     return {
       band, prong, prongs, tips, pave,
       tip: new THREE.SphereGeometry(0.036, 12, 10),
-      stone: brilliant(),
+      stone: sparkling(brilliant()),
       basket: new THREE.TorusGeometry(0.29, 0.024, 10, 64).rotateX(Math.PI / 2),
     };
   }, [quality.segments]);

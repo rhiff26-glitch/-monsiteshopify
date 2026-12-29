@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { METALS, PLACES, SPEED, type GemId, type MetalId, type QualitySettings } from '../config';
+import { METALS, PLACES, SPEED, type GemId, type MetalId, type QualitySettings, type WatchId } from '../config';
 import { prefersReducedMotion } from '../lib/device';
 import { rigTarget } from './CameraRig';
 import { materials } from './materials';
@@ -31,12 +31,13 @@ function Plinth({ x, z = 0, top, radius }: { x: number; z?: number; top: number;
 }
 
 interface Props {
+  watch: WatchId;
   metal: MetalId;
   gem: GemId;
   quality: QualitySettings;
 }
 
-export function Pieces({ metal, gem, quality }: Props) {
+export function Pieces({ watch, metal, gem, quality }: Props) {
   const goal = useMemo(() => new THREE.Color(METALS[metal].color), [metal]);
   useFrame((_, dt) => {
     const k = 1 - Math.exp(-SPEED.colorChange * dt);
@@ -46,14 +47,14 @@ export function Pieces({ metal, gem, quality }: Props) {
 
   return (
     <>
-      <Stand place={PLACES.watch}><Watch quality={quality} exploded /></Stand>
+      <Stand place={PLACES.watch}><Watch model={watch} quality={quality} exploded /></Stand>
       <Stand place={PLACES.ring}><Ring quality={quality} gem={gem} /></Stand>
       <Stand place={PLACES.necklace}><Necklace quality={quality} gem={gem} /></Stand>
 
       {/* Vitrine finale : les trois pièces sur leurs socles */}
       <Stand place={PLACES.showcase} sway={false}>
         <Plinth x={0} top={-1.08} radius={1.25} z={-0.9} />
-        <Watch quality={quality} position={[0, 0.98, 0.2]} rotation={[-0.35, 0, 0]} />
+        <Watch model={watch} quality={quality} position={[0, 0.98, 0.2]} rotation={[-0.35, 0, 0]} />
         <Plinth x={-2.05} top={-1.5} radius={0.85} z={0.4} />
         <Ring quality={quality} gem={gem} position={[-2.05, -0.78, 0.4]} rotation={[0, 0.45, 0]} scale={0.66} />
         <Plinth x={2.1} top={-1.65} radius={1.2} z={0.5} />

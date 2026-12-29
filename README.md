@@ -1,6 +1,6 @@
 # Jdkg – vitrine 3D bijoux et montres
 
-Site en une page : une montre qui s'ouvre au scroll, une bague dont on change la pierre, un collier de perles.
+Site en une page : vos montres (deux modèles, cinq cadrans) qui s'ouvrent au scroll, une bague dont on change la pierre, un collier de perles.
 Toutes les pièces sont modélisées en code, sans fichier 3D ni image à télécharger.
 
 ## Lancer le projet
@@ -20,12 +20,14 @@ npm run preview   # sert dist/, http://localhost:4173
 
 | Quoi | Où |
 | --- | --- |
-| Couleurs, métaux, pierres, vitesses, caméra, qualité, lien boutique | `src/config.ts` |
+| Couleurs, montres, métaux, pierres, vitesses, caméra, qualité, lien boutique | `src/config.ts` |
 | Textes | `src/ui/Sections.tsx` |
 | Mise en page, durée des scènes (hauteur des sections) | `src/styles.css` |
 | Caméra au scroll | `src/scene/CameraRig.tsx` |
 | Éclairage et reflets | `src/scene/Lighting.tsx` |
-| Montre, bague, collier | `src/scene/pieces/` |
+| Bague, collier | `src/scene/pieces/` |
+| Montres : lunette, cadran, bracelet, mouvement | `src/scene/pieces/watch/` |
+| Liste des montres et couleurs de cadran | `WATCHES` dans `src/config.ts` |
 | Ordre et amplitude de l'ouverture de la montre | `LAYERS` dans `src/scene/pieces/Watch.tsx` |
 
 ## Niveaux de rendu

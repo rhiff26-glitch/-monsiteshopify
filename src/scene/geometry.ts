@@ -77,70 +77,102 @@ export function brilliant() {
   return new ConvexGeometry(points);
 }
 
-/** Bracelet : une section arrondie glissée le long d'une boucle dans le plan YZ. */
-export function strap(detail: number) {
-  const half: P2[] = [[0.86, -0.05], [1.32, -0.24], [1.6, -0.78], [1.62, -1.5], [1.2, -2.15], [0.55, -2.42]];
-  const path = [...half, [0, -2.47] as P2, ...half.slice().reverse().map(([y, z]) => [-y, z] as P2)];
-  const curve = new THREE.CatmullRomCurve3(path.map(([y, z]) => new THREE.Vector3(0, y, z)));
-  const rows = Math.round(140 * detail);
-  const cols = 32;
-  const widthAt = (t: number) => 0.94 - 0.2 * Math.sin(Math.PI * t); // plus étroit à l'arrière
-  const frame = (t: number) => {
-    const p = curve.getPointAt(t);
-    const d = curve.getTangentAt(t);
-    return { p, normal: new THREE.Vector3(0, d.z, -d.y).negate() }; // vers l'extérieur
-  };
-
-  const pos: number[] = [];
-  const index: number[] = [];
-  for (let i = 0; i <= rows; i++) {
-    const { p, normal } = frame(i / rows);
-    for (let j = 0; j < cols; j++) {
-      const a = (j / cols) * TAU;
-      const pow = (v: number, e: number) => Math.sign(v) * Math.abs(v) ** e;
-      const x = (pow(Math.cos(a), 0.3) * widthAt(i / rows)) / 2;
-      const h = pow(Math.sin(a), 0.6) * 0.055;
-      pos.push(x, p.y + normal.y * h, p.z + normal.z * h);
-      if (i < rows) {
-        const q = i * cols + j;
-        const r = i * cols + ((j + 1) % cols);
-        index.push(q, r, q + cols, r, r + cols, q + cols);
-      }
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geometry.setIndex(index);
-  geometry.computeVertexNormals();
-
-  // Coutures sur les deux bords
-  const stitches: THREE.Matrix4[] = [];
-  const count = 74;
-  for (let i = 1; i < count; i++) {
-    const t = i / count;
-    const { p, normal } = frame(t);
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), curve.getTangentAt(t));
-    for (const side of [-1, 1]) {
-      const v = p.clone().addScaledVector(normal, 0.047);
-      v.x = side * (widthAt(t) / 2 - 0.07);
-      stitches.push(new THREE.Matrix4().compose(v, q, new THREE.Vector3(1, 1, 1)));
-    }
-  }
-  return { geometry, stitches };
+/** Sépare les facettes et varie leur éclat : la pierre scintille au lieu d'être unie. */
+export function sparkling(source: THREE.BufferGeometry) {
+  const g = source.index ? source.toNonIndexed() : source;
+  const count = g.attributes.position.count;
+  const colors = new Float32Array(count * 3);
+  for (let i = 0; i < count; i += 3) colors.fill([0.28, 0.6, 1, 1.5][Math.floor(Math.random() * 4)], i * 3, i * 3 + 9);
+  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  g.computeVertexNormals();
+  return g;
 }
 
-/** Corne de la boîte, qui tient le bracelet. */
-export function lug() {
+/** Bracelet métallique : une boucle dans le plan YZ, découpée en rangs de maillons. */
+export function braceletRows(pitch: number) {
+  const half: P2[] = [[1.02, -0.1], [1.34, -0.27], [1.62, -0.78], [1.64, -1.5], [1.2, -2.15], [0.55, -2.42]];
+  const path = [...half, [0, -2.47] as P2, ...half.slice().reverse().map(([y, z]) => [-y, z] as P2)];
+  const curve = new THREE.CatmullRomCurve3(path.map(([y, z]) => new THREE.Vector3(0, y, z)));
+  const rows = Math.round(curve.getLength() / pitch);
+  /** Repère d'un maillon : X = largeur, Y = longueur, Z = vers l'extérieur. */
+  const frame = (row: number) => {
+    const t = THREE.MathUtils.clamp(row / rows, 0, 1);
+    const along = curve.getTangentAt(t);
+    const side = new THREE.Vector3(1, 0, 0);
+    const m = new THREE.Matrix4().makeBasis(side, along, new THREE.Vector3().crossVectors(side, along));
+    return { matrix: m.setPosition(curve.getPointAt(t)), taper: 1 - 0.16 * Math.sin(Math.PI * t) };
+  };
+  return { rows, length: curve.getLength() / rows, frame };
+}
+
+/** Épaule de la boîte, entre la lunette et le bracelet (côté droit, en haut). */
+export function shoulder(inner: number) {
+  const R = 0.93; // le bord intérieur suit la boîte, sans déborder sur le cadran
   const s = new THREE.Shape();
-  s.moveTo(0.72, 0.07);
-  s.lineTo(0.95, 0.07);
-  s.quadraticCurveTo(1.12, 0.05, 1.2, -0.18);
-  s.lineTo(1.1, -0.18);
-  s.quadraticCurveTo(0.98, -0.13, 0.72, -0.13);
+  s.moveTo(inner, 1.26);
+  s.lineTo(0.63, 1.26);
+  s.lineTo(0.84, 0.5);
+  s.absarc(0, 0, R, Math.atan2(0.4, 0.84), Math.acos(inner / R), false);
   s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, {
-    depth: 0.1, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 3, curveSegments: 12,
-  }).translate(0, 0, -0.05);
-  // (x, y, z) -> (z, x, y) : le profil passe dans le plan YZ
-  return g.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1));
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.17, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3 });
+  g.translate(0, 0, -0.13);
+  // Cisaillement : l'épaule descend vers le bracelet
+  return g.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, 0, 0, 0, -SLOPE, 1, SLOPE * 0.7, 0, 0, 0, 1));
+}
+const SLOPE = 0.32;
+export const shoulderTop = (y: number) => 0.062 - SLOPE * (y - 0.7);
+
+// --- Chiffres construits en barrettes : [x0, y0, x1, y1] ---------------------
+export type Bar = [number, number, number, number];
+
+/** Chiffre romain centré, hauteur 1. */
+export function roman(text: string): Bar[] {
+  const width = (c: string) => (c === 'I' ? 0.29 : 0.58);
+  const total = [...text].reduce((w, c) => w + width(c), 0);
+  let x = -total / 2;
+  const bars: Bar[] = [];
+  for (const c of text) {
+    const w = width(c);
+    const l = x + 0.09;
+    const r = x + w - 0.09;
+    const m = x + w / 2;
+    if (c === 'I') bars.push([m, -0.5, m, 0.5]);
+    if (c === 'V') bars.push([l, 0.5, m, -0.5], [r, 0.5, m, -0.5]);
+    if (c === 'X') bars.push([l, 0.5, r, -0.5], [r, 0.5, l, -0.5]);
+    x += w;
+  }
+  return bars;
+}
+
+/** Nombre à chiffres carrés (sept segments), hauteur 1. */
+export function squareDigits(text: string): Bar[] {
+  const W = 0.27; // demi-largeur
+  const seg: Record<string, Bar> = {
+    a: [-W, 0.5, W, 0.5], b: [W, 0.5, W, 0], c: [W, 0, W, -0.5], d: [-W, -0.5, W, -0.5],
+    e: [-W, 0, -W, -0.5], f: [-W, 0.5, -W, 0], g: [-W, 0, W, 0],
+  };
+  const digits: Record<string, string> = {
+    0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 8: 'abcdefg',
+  };
+  const step = 0.82;
+  return [...text].flatMap((n, i) =>
+    [...digits[n]].map((k) => {
+      const dx = (i - (text.length - 1) / 2) * step;
+      const [x0, y0, x1, y1] = seg[k];
+      return [x0 + dx, y0, x1 + dx, y1] as Bar;
+    }));
+}
+
+/** Transforme des barrettes en matrices pour un cube unité. */
+export function barMatrices(bars: Bar[], place: THREE.Matrix4, height: number, stroke: number, depth: number) {
+  return bars.map(([x0, y0, x1, y1]) => {
+    const dx = (x1 - x0) * height;
+    const dy = (y1 - y0) * height;
+    const local = new THREE.Matrix4().compose(
+      new THREE.Vector3(((x0 + x1) / 2) * height, ((y0 + y1) / 2) * height, depth / 2),
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(dy, dx) - Math.PI / 2),
+      new THREE.Vector3(stroke, Math.hypot(dx, dy) + stroke, depth),
+    );
+    return place.clone().multiply(local);
+  });
 }

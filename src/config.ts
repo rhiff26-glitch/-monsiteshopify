@@ -23,6 +23,19 @@ export const METALS = {
 } as const;
 export type MetalId = keyof typeof METALS;
 
+// --- Montres : les modèles de la boutique ------------------------------------
+// kind : 'strass' (bicolore sertie, chiffres romains) ou 'chrono' (dorée, trois compteurs)
+// rim : contour de la pastille, argent ou or selon le modèle
+export type WatchKind = 'strass' | 'chrono';
+export const WATCHES = {
+  strassRouge: { label: 'Strass rouge', color: '#a30d1c', kind: 'strass', rim: '#e9edf0' },
+  strassVert: { label: 'Strass vert', color: '#0b6a3c', kind: 'strass', rim: '#e9edf0' },
+  strassNoir: { label: 'Strass noir', color: '#1b1b1f', kind: 'strass', rim: '#e9edf0' },
+  genevaBleu: { label: 'Geneva bleue', color: '#1c2f9c', kind: 'chrono', rim: '#e3b23f' },
+  genevaNoir: { label: 'Geneva noire', color: '#2a2a2c', kind: 'chrono', rim: '#e3b23f' },
+} as const satisfies Record<string, { label: string; color: string; kind: WatchKind; rim: string }>;
+export type WatchId = keyof typeof WATCHES;
+
 export const GEMS = {
   saphir: { label: 'Saphir', color: '#3f6fe0' },
   emeraude: { label: 'Émeraude', color: '#22b57c' },
@@ -32,9 +45,8 @@ export const GEMS = {
 export type GemId = keyof typeof GEMS;
 
 export const COLORS = {
-  dial: '#dc9479', // cadran de la montre
-  strap: '#7d3f22', // cuir du bracelet
-  stitch: '#e6c9a4', // coutures
+  watchGold: '#e3b23f', // parties dorées des montres
+  watchSilver: '#cfd3d6', // parties argentées des montres
   pearl: '#f5ebe1',
   plinth: '#c3d0ce', // socles de la vitrine finale
   dust: '#ffffff',
