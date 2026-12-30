@@ -1,0 +1,1 @@
+{"name":"maquette-hair-studio","private":true,"type":"module","scripts":{"build":"node build.mjs"},"devDependencies":{"@fontsource-variable/figtree":"^6.0.0","@fontsource-variable/unbounded":"^6.0.1","esbuild":"^0.28.2","three":"^0.188.0"}}
