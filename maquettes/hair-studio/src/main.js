@@ -6,13 +6,21 @@ const {clamp, smoothstep, lerp} = THREE.MathUtils;
 
 // Las fotos se inclinan con el puntero
 if (!calm && matchMedia('(hover: hover)').matches) for (const f of document.querySelectorAll('figure')) {
-  const img = f.querySelector('img');
+  const img = f.querySelector('img,video');
   f.addEventListener('pointermove', e => {
     const r = img.getBoundingClientRect();
     img.style.transform = `rotateY(${((e.clientX - r.left) / r.width - .5) * 12}deg) rotateX(${(.5 - (e.clientY - r.top) / r.height) * 9}deg)`;
   });
   f.addEventListener('pointerleave', () => { img.style.transform = ''; });
 }
+
+// Vídeos incrustados: se pasan a blob (Safari no reproduce data:) y solo corren a la vista
+const eye = new IntersectionObserver(es => es.forEach(({target: v, isIntersecting}) => {
+  if (!isIntersecting) return v.pause();
+  if (!v.src) v.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(window.VIDEOS[v.dataset.v]), c => c.charCodeAt(0))], {type: 'video/mp4'}));
+  if (calm) v.controls = true; else v.play().catch(() => { v.controls = true; });
+}), {rootMargin: '100px'});
+document.querySelectorAll('video').forEach(v => { v.muted = true; v.style.background = `url(${v.poster}) 50% 50%/cover`; eye.observe(v); });
 
 let renderer;
 try { renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true}); }
@@ -152,15 +160,15 @@ function start() {
   root.add(main, tail); scene.add(root);
 
   // Pared del estudio: recoge la luz y la sombra, el color lo pone la página
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {...lit, uC: {value: new THREE.Vector2()}},
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {...lit, uC: {value: new THREE.Vector2()}, uOn: {value: 1}},
     vertexShader: 'uniform mat4 uSun; varying vec4 vQ; varying vec2 vP; void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xy;vQ=uSun*w;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader: `uniform vec2 uC; varying vec4 vQ; varying vec2 vP; ${softShadow.replace('TAPS', 28)}
+    fragmentShader: `uniform float uOn; uniform vec2 uC; varying vec4 vQ; varying vec2 vP; ${softShadow.replace('TAPS', 28)}
       void main(){
         float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
         vec2 e=abs(vQ.xy); float inside=1.-smoothstep(.8,.98,max(e.x,e.y));
         float s=(1.-occl(vQ,4.,.05,n*6.28))*inside;
         float pool=exp(-dot(vP-uC,vP-uC)*.035)*.34;
-        gl_FragColor=vec4(vec3(1.-smoothstep(0.,.3,s)),mix(pool,.27,s));
+        gl_FragColor=vec4(vec3(1.-smoothstep(0.,.3,s)),mix(pool*uOn,.27,s));
       }`}));
   wall.position.z = -2.1; wall.renderOrder = -1; scene.add(wall);
 
@@ -230,7 +238,9 @@ function start() {
 
   function frame(ms) {
     const vh = innerHeight, out = Math.max(0, vh - stage.getBoundingClientRect().bottom);
-    root.visible = out < vh * 1.1;
+    // la portada es vídeo real: la melena 3D baja desde arriba al pasar a Color
+    const drop0 = 1 - smoothstep(-pins[1].getBoundingClientRect().top / vh, -1, -.3);
+    root.visible = out < vh * 1.1 && drop0 < 1;
     if (!root.visible) { if (canvas.style.visibility !== 'hidden') canvas.style.visibility = 'hidden'; return; }
     canvas.style.visibility = '';
     const t = calm ? 2 : ms / 1000, wide = H * cam.aspect;
@@ -260,10 +270,11 @@ function start() {
     }
     m.x += (m.tx - m.x) * .06; m.y += (m.ty - m.y) * .06;
     root.scale.setScalar(narrow ? .56 : Math.min(1, wide / 11));
-    root.position.set(narrow ? 0 : wide * .25, (narrow ? 1.75 : Math.max(0, H / 2 - TOP * root.scale.x + .1)) + out / V * H, 0);
+    root.position.set(narrow ? 0 : wide * .25, (narrow ? 1.75 : Math.max(0, H / 2 - TOP * root.scale.x + .1)) + out / V * H + drop0 * 7.6, 0);
     // gira despacio para que se lea el volumen; de frente al cortar
     const turn = i === 3 ? (1 - smoothstep(f, 0, .12)) : 1;
     root.rotation.set(m.y * .08, m.x * .6 + turn * ((calm ? 0 : Math.sin(t * .35) * .32) + (i + f - 1) * .35 * (i === 3 ? 0 : 1)), 0);
+    wall.material.uniforms.uOn.value = 1 - drop0;
     wall.position.z = -1.9 * root.scale.x;
     wall.material.uniforms.uC.value.set(root.position.x - 1, root.position.y + 1);
     scene.updateMatrixWorld(); castShadows(); renderer.render(scene, cam);
