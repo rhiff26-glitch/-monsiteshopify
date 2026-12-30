@@ -44,9 +44,10 @@ figure:nth-child(3){grid-column:10/13}figure:nth-child(3) img{aspect-ratio:3/4}
 figure:nth-child(4){grid-column:6/9}figure:nth-child(4) img{aspect-ratio:1}
 figure:nth-child(5){grid-column:9/13}figure:nth-child(5) img{aspect-ratio:1}
 @media(min-width:801px){figure:nth-child(1){grid-row:1/3}}
-#academia{background:var(--rose);display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(28px,5vw,80px);align-items:center}
-#academia img{width:100%;display:block;border-radius:6px}
+#precios{background:var(--rose);display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(28px,5vw,80px);align-items:center}
+#precios img{width:100%;display:block;border-radius:6px}
 #visita{background:var(--ink);color:var(--mist);padding-bottom:120px}
+table{width:100%;border-collapse:collapse;margin-top:1.8rem}th,td{padding:12px 0;border-bottom:1px solid #14191b33;text-align:left;font-weight:400}td{text-align:right;font-weight:700;white-space:nowrap;padding-left:16px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:14px 32px;margin-top:2.4rem;font-size:clamp(1.0625rem,1.6vw,1.375rem)}
 dt{color:var(--aqua)}dd{margin:0;font-weight:600}dd a{color:inherit;text-underline-offset:4px}
 @media(max-width:800px){
@@ -54,32 +55,32 @@ dt{color:var(--aqua)}dd{margin:0;font-weight:600}dd a{color:inherit;text-underli
  nav{background:var(--mist);padding-block:8px;justify-content:space-between;gap:10px;font-size:1rem}
  .grid{grid-template-columns:1fr 1fr}.grid figure{grid-column:auto!important}.grid figure:first-child{grid-column:1/-1!important}
  .grid figure:first-child img{aspect-ratio:4/5}.grid figure:nth-child(n+2) img{aspect-ratio:3/4}
- #academia{grid-template-columns:1fr}dl{gap:12px 18px}
+ #precios{grid-template-columns:1fr}dl{gap:12px 18px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,figure img{transition:none}}
 </style>
 </head>
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
-<nav><a href="#color">Color</a><a href="#trabajos">Trabajos</a><a href="#academia">Academia</a><a href="#visita">Visita</a></nav>
+<nav><a href="#color">Color</a><a href="#trabajos">Trabajos</a><a href="#precios">Precios</a><a href="#visita">Visita</a></nav>
 <main>
 <div id="stage">
 <section id="inicio" class="pin"><div class="stick"><div class="copy">
  <h1>Hair Studio</h1>
- <p>Peluquería, color y academia en Vinaròs, en la esquina de Carrer Nou con la avenida Libertad.</p>
+ <p>Color, corte y tratamientos en Vinaròs, en la esquina de Carrer Nou con la avenida Libertad.</p>
  <div class="acts"><a class="btn" href="tel:+34964454860">Llamar al 964 45 48 60</a></div>
 </div></div></section>
 <section id="color" class="pin"><div class="stick"><div class="copy">
  <h2>Cambia de color</h2>
- <p>Del castaño al borgoña, o al tono que traigas en mente. Enséñanos una foto y vemos cómo llegar.</p>
+ <p>Del castaño al borgoña, o al tono que traigas en mente. Tinte con secado desde 25 €. Balayage desde 35 €, con el matiz aparte.</p>
 </div></div></section>
 <section id="recogidos" class="pin"><div class="stick"><div class="copy">
  <h2>Trenzas y recogidos</h2>
- <p>Para una boda, una fiesta o porque sí. Con trenza, moño bajo, flores de pelo o perlas.</p>
+ <p>Para una boda, una fiesta o porque sí. Recogidos desde 27 €, trenza con lavado por 14 €.</p>
 </div></div></section>
 <section id="corte" class="pin"><div class="stick"><div class="copy">
  <h2>Corta por lo sano</h2>
- <p>Solo las puntas o un cambio de largo. Tú dices por dónde.</p>
+ <p>Solo las puntas o un cambio de largo. Señora o caballero, 12 € con lavado incluido.</p>
  <div class="acts"><a class="btn" href="tel:+34964454860">Pedir cita</a></div>
 </div></div></section>
 </div>
@@ -93,10 +94,19 @@ dt{color:var(--aqua)}dd{margin:0;font-weight:600}dd a{color:inherit;text-underli
   <figure><img src="%FOTO:semirrecogido%" alt="Semirrecogido con nudo y puntas rizadas"><figcaption>Semirrecogido con ondas</figcaption></figure>
  </div>
 </section>
-<section id="academia" class="flat">
- <div><h2>También se aprende aquí</h2>
- <p>Hair Studio es peluquería y academia a la vez. Si quieres formarte en peluquería o estética, llámanos y te contamos los cursos.</p>
- <div class="acts"><a class="btn" href="tel:+34964454860">Preguntar por los cursos</a></div></div>
+<section id="precios" class="flat">
+ <div><h2>Precios</h2>
+ <table><tbody>
+ <tr><th scope="row">Corte y lavado</th><td>12 €</td></tr>
+ <tr><th scope="row">Corte a máquina</th><td>8 €</td></tr>
+ <tr><th scope="row">Secado, según el largo</th><td>13 / 15 / 17 €</td></tr>
+ <tr><th scope="row">Tinte y secado, según el largo</th><td>25 / 30 / 33 €</td></tr>
+ <tr><th scope="row">Balayage o mechas baby, matiz aparte</th><td>35 / 40 / 50 €</td></tr>
+ <tr><th scope="row">Permanente</th><td>desde 35 €</td></tr>
+ <tr><th scope="row">Recogido</th><td>desde 27 €</td></tr>
+ <tr><th scope="row">Trenzas boxeadoras</th><td>15 / 20 €</td></tr>
+ </tbody></table>
+ <p>La keratina y los alisados se presupuestan según tu melena.</p></div>
  <img src="%FOTO:local%" alt="Interior del salón, con los puestos de trabajo y la recepción">
 </section>
 <section id="visita" class="flat">
@@ -104,7 +114,7 @@ dt{color:var(--aqua)}dd{margin:0;font-weight:600}dd a{color:inherit;text-underli
  <dl><dt>Dirección</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=Hair+Studio+Carrer+Nou+74+Vinar%C3%B2s">Carrer Nou, 74, 12500 Vinaròs</a></dd>
  <dt>Horario</dt><dd>Lunes a viernes, 9:00–19:00</dd>
  <dt>Teléfono</dt><dd><a href="tel:+34964454860">964 45 48 60</a></dd>
- <dt>Instagram</dt><dd><a href="https://www.instagram.com/academiahairstudio/">@academiahairstudio</a></dd></dl>
+ <dt>Instagram</dt><dd><a href="https://www.instagram.com/peluqueriahairstudio/">@peluqueriahairstudio</a></dd></dl>
 </section>
 </main>
 <div class="demo">Maqueta de demostración. No es la web oficial del salón.</div>
